@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Sequence Cards · htdebeer/SVG-cards 적용</title>
+  <title>Sequence Full Deck (53 Cards) · games/sequence</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -23,14 +23,19 @@
       font-family: 'Georgia', 'Times New Roman', serif;
       background: var(--bg);
       color: #f8fafc;
-      padding: 20px 14px 60px;
+      padding: 20px 14px 64px;
     }
 
     header {
-      max-width: 1100px;
-      margin: 0 auto 18px;
+      max-width: 1180px;
+      margin: 0 auto 16px;
       border-bottom: 1px solid #334155;
       padding-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
     }
     header h1 { font-size: 1.25rem; letter-spacing: 0.04em; }
     header p {
@@ -41,9 +46,21 @@
       line-height: 1.4;
     }
 
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.74rem;
+    }
+    .badge { padding: 4px 9px; border-radius: 999px; font-weight: 600; }
+    .badge--two { background: rgba(15, 118, 110, 0.25); color: #5eead4; border: 1px solid #0f766e; }
+    .badge--one { background: rgba(180, 83, 9, 0.25); color: #fdba74; border: 1px solid #b45309; }
+    .badge--corner { background: rgba(154, 116, 43, 0.25); color: #f3d08b; border: 1px solid #9a742b; }
+
     .toolbar {
-      max-width: 1100px;
-      margin: 0 auto 20px;
+      max-width: 1180px;
+      margin: 0 auto 18px;
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
@@ -53,9 +70,9 @@
       background: var(--surface);
       color: #e2e8f0;
       border: 1px solid #475569;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -66,7 +83,7 @@
     }
 
     .section-title {
-      max-width: 1100px;
+      max-width: 1180px;
       margin: 22px auto 12px;
       font-size: 0.88rem;
       letter-spacing: 0.06em;
@@ -77,7 +94,7 @@
     }
 
     .deck {
-      max-width: 1100px;
+      max-width: 1180px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr));
@@ -134,7 +151,6 @@
     .card-front.is-two { border: 2.5px solid var(--wild-two); }
     .card-front.is-one { border: 2.5px solid var(--wild-one); }
 
-    /* htdebeer 스프라이트 SVG 전체 컷 */
     .sprite-svg {
       width: 100%;
       height: 100%;
@@ -154,6 +170,13 @@
     }
     .rank { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.04em; }
     .suit-mini { width: 12px; height: 12px; margin-top: 2px; fill: currentColor; }
+
+    .pip-frame {
+      position: absolute;
+      top: 14px; right: 22px; bottom: 14px; left: 22px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pip-svg { width: 100%; height: 100%; display: block; fill: currentColor; }
 
     .art-frame {
       position: absolute;
@@ -179,24 +202,10 @@
       transform: rotateY(180deg); -webkit-transform: rotateY(180deg);
       background: #fff; padding: 6px;
     }
-
-    .perf-note {
-      max-width: 1100px;
-      margin: 26px auto 0;
-      padding: 14px 16px;
-      background: rgba(30, 41, 59, 0.7);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 0.8rem;
-      line-height: 1.55;
-      color: #cbd5e1;
-    }
   </style>
 </head>
 <body>
 
-  <!-- 2번 스타일 및 공통 UI용 인라인 심볼 -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
     <symbol id="suit-spade" viewBox="0 0 100 100">
       <path d="M50 4 C34 28 7 42 7 63 C7 78 19 87 32 87 C40 87 45 83 48 77 C47 86 42 93 33 96 L67 96 C58 93 53 86 52 77 C55 83 60 87 68 87 C81 87 93 78 93 63 C93 42 66 28 50 4Z"/>
@@ -215,6 +224,7 @@
       <line x1="0" y1="0" x2="0" y2="4" stroke="#1e293b" stroke-width="0.6" opacity="0.22"/>
     </pattern>
 
+    <!-- 2번 스타일: 기하학·문장형 (Heraldic) -->
     <symbol id="herald-king" viewBox="0 0 100 140">
       <rect width="100" height="140" fill="url(#hatch-diag)"/>
       <g stroke="currentColor" stroke-width="1.4" fill="none">
@@ -304,36 +314,77 @@
   </svg>
 
   <header>
-    <h1>SEQUENCE DECK · games/sequence</h1>
-    <p>1번 탭은 <code>./assets/svg-cards-indented.svg</code> 스프라이트를 <code>&lt;use&gt;</code>로 직접 참조합니다.</p>
+    <div>
+      <h1>SEQUENCE FULL DECK · 53 CARDS</h1>
+      <p>1번: <code>./assets/svg-cards-indented.svg</code> 스프라이트 · 2번: 기하학·문장(Heraldic) + 표준 핍</p>
+    </div>
+    <div class="legend">
+      <span class="badge badge--two">♣J · ♦J = 2-EYE WILD</span>
+      <span class="badge badge--one">♠J · ♥J = 1-EYE REMOVE</span>
+      <span class="badge badge--corner">NEUTRAL CORNER</span>
+    </div>
   </header>
 
   <div class="toolbar">
-    <button class="btn active" id="btn-1">1번: htdebeer/SVG-cards (스프라이트)</button>
-    <button class="btn" id="btn-2">2번: 기하학 · 문장 스타일</button>
+    <button class="btn active" data-style="sprite">1번: 스프라이트 스타일</button>
+    <button class="btn" data-style="herald">2번: 기하학·문장 스타일</button>
+    <button class="btn active" data-filter="all">전체 (53장)</button>
+    <button class="btn" data-filter="court">코트·에이스·중립</button>
+    <button class="btn" data-filter="jacks">시퀀스 J &amp; 중립</button>
     <button class="btn" id="btn-flip">전체 뒤집기</button>
   </div>
 
   <div id="view"></div>
 
-  <div class="perf-note">
-    <strong>실행 환경 안내:</strong> 외부 SVG 스프라이트(<code>&lt;use href="./assets/svg-cards-indented.svg#..."&gt;</code>)는
-    보안 정책(CORS) 때문에 로컬 파일을 더블클릭(<code>file://</code>)하면 빈 화면으로 나올 수 있습니다.
-    <strong>GitHub Pages</strong> 또는 <strong>VS Code Live Server / <code>python -m http.server</code></strong> 환경에서 확인하세요.
-  </div>
-
   <script>
-    // games/sequence/index.html 기준 스프라이트 파일 경로
     const SPRITE_URL = './assets/svg-cards-indented.svg';
 
-    const SAMPLE_CARDS = [
-      { rank: 'K', suit: 'spade',   color: 'black', type: 'king',     id: 'spade_king',   tag: '' },
-      { rank: 'Q', suit: 'heart',   color: 'red',   type: 'queen',    id: 'heart_queen',  tag: '' },
-      { rank: 'J', suit: 'club',    color: 'black', type: 'jack-two', id: 'club_jack',    tag: '2-EYE · WILD' },
-      { rank: 'J', suit: 'spade',   color: 'black', type: 'jack-one', id: 'spade_jack',   tag: '1-EYE · REMOVE' },
-      { rank: 'J', suit: 'diamond', color: 'red',   type: 'jack-two', id: 'diamond_jack', tag: '2-EYE · WILD' },
-      { rank: 'J', suit: 'heart',   color: 'red',   type: 'jack-one', id: 'heart_jack',   tag: '1-EYE · REMOVE' }
+    const SUITS = [
+      { key: 'spade',   label: 'Spades (♠)',   color: 'black' },
+      { key: 'heart',   label: 'Hearts (♥)',   color: 'red'   },
+      { key: 'diamond', label: 'Diamonds (♦)', color: 'red'   },
+      { key: 'club',    label: 'Clubs (♣)',    color: 'black' }
     ];
+
+    const RANKS = [
+      { rank: 'A',  spriteRank: '1' },
+      { rank: '2',  spriteRank: '2' },
+      { rank: '3',  spriteRank: '3' },
+      { rank: '4',  spriteRank: '4' },
+      { rank: '5',  spriteRank: '5' },
+      { rank: '6',  spriteRank: '6' },
+      { rank: '7',  spriteRank: '7' },
+      { rank: '8',  spriteRank: '8' },
+      { rank: '9',  spriteRank: '9' },
+      { rank: '10', spriteRank: '10' },
+      { rank: 'J',  spriteRank: 'jack' },
+      { rank: 'Q',  spriteRank: 'queen' },
+      { rank: 'K',  spriteRank: 'king' }
+    ];
+
+    const PIP_LAYOUTS = {
+      'A':  [[50, 70, false]],
+      '2':  [[50, 28, false], [50, 112, true]],
+      '3':  [[50, 25, false], [50, 70, false], [50, 115, true]],
+      '4':  [[26, 28, false], [74, 28, false], [26, 112, true], [74, 112, true]],
+      '5':  [[26, 28, false], [74, 28, false], [50, 70, false], [26, 112, true], [74, 112, true]],
+      '6':  [[26, 26, false], [74, 26, false], [26, 70, false], [74, 70, false], [26, 114, true], [74, 114, true]],
+      '7':  [[26, 26, false], [74, 26, false], [50, 48, false], [26, 70, false], [74, 70, false], [26, 114, true], [74, 114, true]],
+      '8':  [[26, 26, false], [74, 26, false], [50, 48, false], [26, 70, false], [74, 70, false], [50, 92, true], [26, 114, true], [74, 114, true]],
+      '9':  [[26, 20, false], [74, 20, false], [26, 53, false], [74, 53, false], [50, 70, false], [26, 87, true], [74, 87, true], [26, 120, true], [74, 120, true]],
+      '10': [[26, 20, false], [74, 20, false], [50, 37, false], [26, 53, false], [74, 53, false], [26, 87, true], [74, 87, true], [50, 103, true], [26, 120, true], [74, 120, true]]
+    };
+
+    const JACK_META = {
+      club:    { mode: 'two', sym: 'herald-jack-two', tag: '2-EYE · WILD'   },
+      diamond: { mode: 'two', sym: 'herald-jack-two', tag: '2-EYE · WILD'   },
+      spade:   { mode: 'one', sym: 'herald-jack-one', tag: '1-EYE · REMOVE' },
+      heart:   { mode: 'one', sym: 'herald-jack-one', tag: '1-EYE · REMOVE' }
+    };
+
+    let currentStyle = 'sprite';
+    let currentFilter = 'all';
+    let allFlipped = false;
 
     function cardBackHtml() {
       return `<div class="card-face card-back"><svg class="art-svg" viewBox="0 0 100 140"><use href="#card-back-art"/></svg></div>`;
@@ -352,78 +403,111 @@
       `;
     }
 
-    function renderMode1() {
-      const cards = SAMPLE_CARDS.map(c => {
-        const borderCls = c.type === 'jack-two' ? 'is-two' : (c.type === 'jack-one' ? 'is-one' : '');
-        const ribbon = c.tag
-          ? `<span class="seq-ribbon seq-ribbon--${c.type === 'jack-two' ? 'two' : 'one'}">${c.tag}</span>`
-          : '';
-        return `
-          <div class="card-scene" onclick="this.classList.toggle('is-flipped')">
-            <div class="card-inner">
-              <div class="card-face card-front ${borderCls}" style="padding:0;background:#fff;">
-                <svg class="sprite-svg" viewBox="0 0 169.075 244.640" preserveAspectRatio="xMidYMid meet">
-                  <use href="${SPRITE_URL}#${c.id}"/>
-                </svg>
-                ${ribbon}
-              </div>
-              ${cardBackHtml()}
-            </div>
+    function pipSvgHtml(suitKey, rank) {
+      const coords = PIP_LAYOUTS[rank];
+      const size = rank === 'A' ? 46 : 21;
+      const half = size / 2;
+      const uses = coords.map(([x, y, flip]) => {
+        const tf = flip ? ` transform="rotate(180 ${x} ${y})"` : '';
+        return `<use href="#suit-${suitKey}" x="${x - half}" y="${y - half}" width="${size}" height="${size}"${tf}/>`;
+      }).join('');
+      return `<div class="pip-frame"><svg class="pip-svg" viewBox="0 0 100 140">${uses}</svg></div>`;
+    }
+
+    function cardHtml(suit, rankObj) {
+      const { rank, spriteRank } = rankObj;
+      const spriteId = `${suit.key}_${spriteRank}`;
+      const isJack = rank === 'J';
+      const jackInfo = isJack ? JACK_META[suit.key] : null;
+      const borderCls = jackInfo ? (jackInfo.mode === 'two' ? 'is-two' : 'is-one') : '';
+      const ribbon = jackInfo
+        ? `<span class="seq-ribbon seq-ribbon--${jackInfo.mode}">${jackInfo.tag}</span>`
+        : '';
+
+      let frontInner = '';
+      if (currentStyle === 'sprite') {
+        frontInner = `
+          <div class="card-face card-front ${borderCls}" style="padding:0;background:#fff;">
+            <svg class="sprite-svg" viewBox="0 0 169.075 244.640" preserveAspectRatio="xMidYMid meet">
+              <use href="${SPRITE_URL}#${spriteId}"/>
+            </svg>
+            ${ribbon}
           </div>
         `;
-      }).join('');
+      } else {
+        let centerHtml = '';
+        if (rank === 'K') centerHtml = `<div class="art-frame"><svg class="art-svg" viewBox="0 0 100 140"><use href="#herald-king"/></svg></div>`;
+        else if (rank === 'Q') centerHtml = `<div class="art-frame"><svg class="art-svg" viewBox="0 0 100 140"><use href="#herald-queen"/></svg></div>`;
+        else if (rank === 'J') centerHtml = `<div class="art-frame"><svg class="art-svg" viewBox="0 0 100 140"><use href="#${jackInfo.sym}"/></svg></div>`;
+        else centerHtml = pipSvgHtml(suit.key, rank);
 
-      document.getElementById('view').innerHTML = `
-        <h2 class="section-title">1번 · htdebeer/SVG-cards 스프라이트 참조 (./assets/svg-cards-indented.svg)</h2>
-        <div class="deck">${cards}${cornerCardHtml()}</div>
+        frontInner = `
+          <div class="card-face card-front is-${suit.color} ${borderCls}">
+            <div class="corner"><span class="rank">${rank}</span><svg class="suit-mini" viewBox="0 0 100 100"><use href="#suit-${suit.key}"/></svg></div>
+            ${centerHtml}
+            ${ribbon}
+            <div class="corner corner--bottom"><span class="rank">${rank}</span><svg class="suit-mini" viewBox="0 0 100 100"><use href="#suit-${suit.key}"/></svg></div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card-scene ${allFlipped ? 'is-flipped' : ''}" onclick="this.classList.toggle('is-flipped')">
+          <div class="card-inner">
+            ${frontInner}
+            ${cardBackHtml()}
+          </div>
+        </div>
       `;
     }
 
-    function renderMode2() {
-      const cards = SAMPLE_CARDS.map(c => {
-        const sym = 'herald-' + c.type;
-        const borderCls = c.type === 'jack-two' ? 'is-two' : (c.type === 'jack-one' ? 'is-one' : '');
-        const ribbon = c.tag
-          ? `<span class="seq-ribbon seq-ribbon--${c.type === 'jack-two' ? 'two' : 'one'}">${c.tag}</span>`
-          : '';
-        return `
-          <div class="card-scene" onclick="this.classList.toggle('is-flipped')">
-            <div class="card-inner">
-              <div class="card-face card-front is-${c.color} ${borderCls}">
-                <div class="corner"><span class="rank">${c.rank}</span><svg class="suit-mini" viewBox="0 0 100 100"><use href="#suit-${c.suit}"/></svg></div>
-                <div class="art-frame"><svg class="art-svg" viewBox="0 0 100 140"><use href="#${sym}"/></svg></div>
-                ${ribbon}
-                <div class="corner corner--bottom"><span class="rank">${c.rank}</span><svg class="suit-mini" viewBox="0 0 100 100"><use href="#suit-${c.suit}"/></svg></div>
-              </div>
-              ${cardBackHtml()}
-            </div>
-          </div>
-        `;
-      }).join('');
+    function render() {
+      const view = document.getElementById('view');
+      let html = '';
 
-      document.getElementById('view').innerHTML = `
-        <h2 class="section-title">2번 · 기하학 / 문장(Heraldic) 스타일</h2>
-        <div class="deck">${cards}${cornerCardHtml()}</div>
-      `;
+      html += `<h2 class="section-title">Neutral Corner Card (1)</h2>`;
+      html += `<div class="deck">${cornerCardHtml()}</div>`;
+
+      if (currentFilter === 'jacks') {
+        html += `<h2 class="section-title">Sequence Jacks (4)</h2>`;
+        html += `<div class="deck">${SUITS.map(s => cardHtml(s, RANKS.find(r => r.rank === 'J'))).join('')}</div>`;
+      } else if (currentFilter === 'court') {
+        const targetRanks = RANKS.filter(r => ['A', 'J', 'Q', 'K'].includes(r.rank));
+        html += `<h2 class="section-title">Aces &amp; Court Cards (16)</h2>`;
+        html += `<div class="deck">${SUITS.flatMap(s => targetRanks.map(r => cardHtml(s, r))).join('')}</div>`;
+      } else {
+        for (const s of SUITS) {
+          html += `<h2 class="section-title">${s.label} (13)</h2>`;
+          html += `<div class="deck">${RANKS.map(r => cardHtml(s, r)).join('')}</div>`;
+        }
+      }
+
+      view.innerHTML = html;
     }
 
-    renderMode1();
+    render();
 
-    const btn1 = document.getElementById('btn-1');
-    const btn2 = document.getElementById('btn-2');
-    btn1.addEventListener('click', () => {
-      btn1.classList.add('active'); btn2.classList.remove('active');
-      renderMode1();
-    });
-    btn2.addEventListener('click', () => {
-      btn2.classList.add('active'); btn1.classList.remove('active');
-      renderMode2();
+    document.querySelectorAll('.btn[data-style]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn[data-style]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStyle = btn.dataset.style;
+        render();
+      });
     });
 
-    let flipped = false;
+    document.querySelectorAll('.btn[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn[data-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
     document.getElementById('btn-flip').addEventListener('click', () => {
-      flipped = !flipped;
-      document.querySelectorAll('.card-scene').forEach(el => el.classList.toggle('is-flipped', flipped));
+      allFlipped = !allFlipped;
+      document.querySelectorAll('.card-scene').forEach(el => el.classList.toggle('is-flipped', allFlipped));
     });
   </script>
 </body>
