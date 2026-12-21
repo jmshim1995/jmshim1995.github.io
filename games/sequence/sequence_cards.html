@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sequence SVG + CSS Playing Cards Deck</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --card-bg: #ffffff;
+      --card-border: #cbd5e1;
+      --ink-black: #18181b;
+      --ink-red: #dc2626;
+      --wild-two: #0d9488;      /* Two-Eyed Jack: 아무 빈 칸 */
+      --wild-one: #ea580c;      /* One-Eyed Jack: 상대 칩 제거 */
+      --corner-gold: #d97706;   /* 보드판 모서리 중립 카드 */
+      --corner-bg: #fffbeb;
+      --card-w: 112px;
+      --card-radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: #f8fafc;
+      padding: 28px 20px 60px;
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 1.35rem; font-weight: 700; }
+    header p { font-size: 0.875rem; color: #94a3b8; margin-top: 4px; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge--two { background: rgba(13, 148, 136, 0.2); color: #5eead4; border: 1px solid #0d9488; }
+    .badge--one { background: rgba(234, 88, 12, 0.2); color: #fdba74; border: 1px solid #ea580c; }
+    .badge--corner { background: rgba(217, 119, 6, 0.2); color: #fde68a; border: 1px solid #d97706; }
+
+    .controls {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--surface);
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn:hover, .btn.active {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .section-title {
+      max-width: 1200px;
+      margin: 26px auto 12px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+    }
+
+    .deck {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr));
+      gap: 14px;
+    }
+
+    /* 3D 카드 컨테이너 */
+    .card-scene {
+      width: var(--card-w);
+      aspect-ratio: 5 / 7;
+      perspective: 700px;
+      cursor: pointer;
+      margin: 0 auto;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(.22, .61, .36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-scene.is-flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 앞면 */
+    .card-front {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--ink-black);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px;
+      user-select: none;
+    }
+
+    .card-front.is-red { color: var(--ink-red); }
+    .card-front.is-black { color: var(--ink-black); }
+
+    /* 시퀀스 특수 카드 테두리 */
+    .card-front.is-two-eyed {
+      border: 2.5px solid var(--wild-two);
+      box-shadow: 0 0 0 1px rgba(13, 148, 136, 0.25), 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-front.is-one-eyed {
+      border: 2.5px solid var(--wild-one);
+      box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.25), 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-front.is-corner {
+      background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2.5px solid var(--corner-gold);
+      color: #92400e;
+      padding: 8px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .corner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 18px;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    .corner--bottom {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .rank {
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: -0.04em;
+    }
+
+    .suit-mini {
+      width: 12px;
+      height: 12px;
+      margin-top: 2px;
+      fill: currentColor;
+    }
+
+    /* 중앙 아트 영역 */
+    .center-area {
+      position: absolute;
+      inset: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pips-svg {
+      width: 100%;
+      height: 100%;
+      fill: currentColor;
+    }
+
+    .court-wrap {
+      width: 100%;
+      height: 100%;
+      border: 1.2px solid currentColor;
+      border-radius: 5px;
+      opacity: 0.95;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 2px;
+      position: relative;
+      background: rgba(248, 250, 252, 0.65);
+    }
+
+    .court-icon {
+      width: 50px;
+      height: 50px;
+      fill: currentColor;
+    }
+
+    .seq-tag {
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #fff;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .seq-tag--two { background: var(--wild-two); }
+    .seq-tag--one { background: var(--wild-one); }
+
+    .eye-indicator {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+      font-size: 0.6rem;
+      font-weight: 700;
+    }
+
+    /* 중립 코너 카드 내부 */
+    .corner-frame {
+      width: 100%;
+      height: 100%;
+      border: 2px dashed var(--corner-gold);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px;
+    }
+
+    .corner-frame svg {
+      width: 44px;
+      height: 44px;
+      fill: var(--corner-gold);
+    }
+
+    .corner-title {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #92400e;
+    }
+
+    .corner-sub {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: #b45309;
+      line-height: 1.25;
+    }
+
+    /* 뒷면 (순수 CSS 기하학 패턴) */
+    .card-back {
+      transform: rotateY(180deg);
+      background: #ffffff;
+      padding: 6px;
+      border: 1px solid #94a3b8;
+    }
+
+    .card-back-pattern {
+      width: 100%;
+      height: 100%;
+      border-radius: 5px;
+      background-color: #1e3a8a;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.12) 0 6px, transparent 6px 12px);
+      border: 2px solid #1d4ed8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-back-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .card-back-emblem svg {
+      width: 22px;
+      height: 22px;
+      fill: #1e3a8a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Inline SVG Symbol 저장소 (외부 이미지 파일 0개) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <!-- 4대 문양 -->
+    <symbol id="suit-spade" viewBox="0 0 100 100">
+      <path d="M50 6 C35 28 8 42 8 62 C8 76 19 85 32 85 C39 85 45 81 48 75 C47 84 43 91 34 95 L66 95 C57 91 53 84 52 75 C55 81 61 85 68 85 C81 85 92 76 92 62 C92 42 65 28 50 6Z"/>
+    </symbol>
+
+    <symbol id="suit-heart" viewBox="0 0 100 100">
+      <path d="M50 92 C48 90 10 62 10 34 C10 18 22 8 35 8 C43 8 48 13 50 20 C52 13 57 8 65 8 C78 8 90 18 90 34 C90 62 52 90 50 92Z"/>
+    </symbol>
+
+    <symbol id="suit-diamond" viewBox="0 0 100 100">
+      <path d="M50 4 L90 50 L50 96 L10 50 Z"/>
+    </symbol>
+
+    <symbol id="suit-club" viewBox="0 0 100 100">
+      <circle cx="50" cy="27" r="20"/>
+      <circle cx="26" cy="54" r="20"/>
+      <circle cx="74" cy="54" r="20"/>
+      <path d="M44 52 L56 52 L59 84 L68 95 L32 95 L41 84 Z"/>
+    </symbol>
+
+    <!-- Two-Eyed Jack (양눈: 와일드 배치) -->
+    <symbol id="jack-two-eyed" viewBox="0 0 100 100">
+      <path d="M22 30 L32 14 L50 26 L68 14 L78 30 Z"/>
+      <circle cx="50" cy="54" r="24" fill="none" stroke="currentColor" stroke-width="6"/>
+      <!-- 두 눈 강조 -->
+      <circle cx="40" cy="50" r="5"/>
+      <circle cx="60" cy="50" r="5"/>
+      <path d="M39 64 Q50 72 61 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <rect x="24" y="82" width="52" height="8" rx="4"/>
+    </symbol>
+
+    <!-- One-Eyed Jack (외눈: 상대 칩 제거) -->
+    <symbol id="jack-one-eyed" viewBox="0 0 100 100">
+      <path d="M22 30 L32 14 L50 26 L68 14 L78 30 Z"/>
+      <circle cx="50" cy="54" r="24" fill="none" stroke="currentColor" stroke-width="6"/>
+      <!-- 왼쪽 눈: 정상, 오른쪽 눈: 안대/X -->
+      <circle cx="40" cy="50" r="5.5"/>
+      <line x1="55" y1="45" x2="66" y2="56" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <line x1="66" y1="45" x2="55" y2="56" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <path d="M40 65 Q50 61 60 66" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <rect x="24" y="82" width="52" height="8" rx="4"/>
+    </symbol>
+
+    <!-- Queen 심볼 -->
+    <symbol id="court-queen" viewBox="0 0 100 100">
+      <path d="M14 40 L26 22 L40 36 L50 14 L60 36 L74 22 L86 40 L78 76 L22 76 Z"/>
+      <circle cx="26" cy="18" r="5"/>
+      <circle cx="50" cy="10" r="5"/>
+      <circle cx="74" cy="18" r="5"/>
+      <rect x="20" y="82" width="60" height="10" rx="5"/>
+    </symbol>
+
+    <!-- King 심볼 -->
+    <symbol id="court-king" viewBox="0 0 100 100">
+      <path d="M46 6 H54 V16 H64 V24 H54 V34 H46 V24 H36 V16 H46 Z"/>
+      <path d="M16 40 L34 52 L50 32 L66 52 L84 40 L78 76 H22 Z"/>
+      <rect x="18" y="82" width="64" height="10" rx="5"/>
+    </symbol>
+
+    <!-- 보드판 모서리 중립 카드 별 엠블럼 -->
+    <symbol id="corner-star" viewBox="0 0 100 100">
+      <path d="M50 6 L63 36 L95 39 L70 60 L78 92 L50 75 L22 92 L30 60 L5 39 L37 36 Z"/>
+      <circle cx="50" cy="52" r="10" fill="#fffbeb"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <div>
+      <h1>Sequence 트럼프 카드 덱 (Inline SVG + CSS)</h1>
+      <p>표준 52장 + 보드판 모서리 중립 카드 · 카드를 클릭하면 3D로 뒤집힙니다.</p>
+    </div>
+    <div class="legend">
+      <span class="badge badge--two">♣J · ♦J = Two-Eyed (아무 칸 배치)</span>
+      <span class="badge badge--one">♠J · ♥J = One-Eyed (상대 칩 제거)</span>
+      <span class="badge badge--corner">★ 모서리 중립 카드 (FREE)</span>
+    </div>
+  </header>
+
+  <div class="controls">
+    <button class="btn active" data-filter="all">전체 보기 (53장)</button>
+    <button class="btn" data-filter="special">시퀀스 특수 카드만 (J + 코너)</button>
+    <button class="btn" id="flip-all">전체 뒤집기 토글</button>
+  </div>
+
+  <div id="app"></div>
+
+  <script>
+    const SUITS = [
+      { key: 'spade',   label: '♠ 스페이드 (Spades)',   color: 'black' },
+      { key: 'heart',   label: '♥ 하트 (Hearts)',       color: 'red'   },
+      { key: 'diamond', label: '♦ 다이아 (Diamonds)',   color: 'red'   },
+      { key: 'club',    label: '♣ 클로버 (Clubs)',      color: 'black' }
+    ];
+
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+    // 파이프 배치 좌표 (viewBox="0 0 100 140")
+    // [x, y, flip] — flip=true면 180도 회전
+    const PIP_LAYOUTS = {
+      'A':  [[50, 70, false]],
+      '2':  [[50, 30, false], [50, 110, true]],
+      '3':  [[50, 26, false], [50, 70, false], [50, 114, true]],
+      '4':  [[28, 30, false], [72, 30, false], [28, 110, true], [72, 110, true]],
+      '5':  [[28, 30, false], [72, 30, false], [50, 70, false], [28, 110, true], [72, 110, true]],
+      '6':  [[28, 28, false], [72, 28, false], [28, 70, false], [72, 70, false], [28, 112, true], [72, 112, true]],
+      '7':  [[28, 28, false], [72, 28, false], [50, 49, false], [28, 70, false], [72, 70, false], [28, 112, true], [72, 112, true]],
+      '8':  [[28, 28, false], [72, 28, false], [50, 49, false], [28, 70, false], [72, 70, false], [50, 91, true], [28, 112, true], [72, 112, true]],
+      '9':  [[28, 22, false], [72, 22, false], [28, 54, false], [72, 54, false], [50, 70, false], [28, 86, true], [72, 86, true], [28, 118, true], [72, 118, true]],
+      '10': [[28, 22, false], [72, 22, false], [50, 39, false], [28, 54, false], [72, 54, false], [28, 86, true], [72, 86, true], [50, 101, true], [28, 118, true], [72, 118, true]]
+    };
+
+    // 시퀀스 규칙: ♠J, ♥J = One-Eyed / ♣J, ♦J = Two-Eyed
+    const JACK_TYPE = {
+      spade:   { type: 'one', tag: 'REMOVE', text: '1-EYE' },
+      heart:   { type: 'one', tag: 'REMOVE', text: '1-EYE' },
+      club:    { type: 'two', tag: 'WILD',   text: '2-EYE' },
+      diamond: { type: 'two', tag: 'WILD',   text: '2-EYE' }
+    };
+
+    function createPipSvg(suitKey, rank) {
+      const coords = PIP_LAYOUTS[rank];
+      const size = rank === 'A' ? 48 : 22;
+      const half = size / 2;
+      const uses = coords.map(([x, y, flip]) => {
+        const tf = flip ? ` transform="rotate(180 ${x} ${y})"` : '';
+        return `<use href="#suit-${suitKey}" x="${x - half}" y="${y - half}" width="${size}" height="${size}"${tf}/>`;
+      }).join('');
+      return `<svg class="pips-svg" viewBox="0 0 100 140">${uses}</svg>`;
+    }
+
+    function createCardBack() {
+      return `
+        <div class="card-face card-back">
+          <div class="card-back-pattern">
+            <div class="card-back-emblem">
+              <svg viewBox="0 0 100 100"><use href="#corner-star"/></svg>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createStandardCard(suit, rank) {
+      let extraClass = '';
+      let centerHtml = '';
+      let isSpecial = false;
+
+      if (rank === 'J') {
+        isSpecial = true;
+        const info = JACK_TYPE[suit.key];
+        extraClass = info.type === 'two' ? 'is-two-eyed' : 'is-one-eyed';
+        const symId = info.type === 'two' ? 'jack-two-eyed' : 'jack-one-eyed';
+        centerHtml = `
+          <div class="court-wrap">
+            <span class="seq-tag seq-tag--${info.type}">${info.tag}</span>
+            <svg class="court-icon" viewBox="0 0 100 100"><use href="#${symId}"/></svg>
+            <span class="eye-indicator">${info.text}</span>
+          </div>
+        `;
+      } else if (rank === 'Q' || rank === 'K') {
+        const symId = rank === 'Q' ? 'court-queen' : 'court-king';
+        centerHtml = `
+          <div class="court-wrap">
+            <span class="rank" style="font-size:0.65rem">${rank === 'Q' ? 'QUEEN' : 'KING'}</span>
+            <svg class="court-icon" viewBox="0 0 100 100"><use href="#${symId}"/></svg>
+            <svg class="suit-mini" viewBox="0 0 100 100"><use href="#suit-${suit.key}"/></svg>
+          </div>
+        `;
+      } else {
+        centerHtml = createPipSvg(suit.key, rank);
+      }
+
+      return `
+        <div class="card-scene" data-special="${isSpecial}" onclick="this.classList.toggle('is-flipped')">
+          <div class="card-inner">
+            <div class="card-face card-front is-${suit.color} ${extraClass}">
+              <div class="corner">
+                <span class="rank">${rank}</span>
+                <svg class="suit-mini" viewBox="0 0 100 100"><use href="#suit-${suit.key}"/></svg>
+              </div>
+              <div class="center-area">${centerHtml}</div>
+              <div class="corner corner--bottom">
+                <span class="rank">${rank}</span>
+                <svg class="suit-mini" viewBox="0 0 100 100"><use href="#suit-${suit.key}"/></svg>
+              </div>
+            </div>
+            ${createCardBack()}
+          </div>
+        </div>
+      `;
+    }
+
+    function createCornerNeutralCard() {
+      return `
+        <div class="card-scene" data-special="true" onclick="this.classList.toggle('is-flipped')">
+          <div class="card-inner">
+            <div class="card-face card-front is-corner">
+              <div class="corner-frame">
+                <span class="corner-title">FREE</span>
+                <svg viewBox="0 0 100 100"><use href="#corner-star"/></svg>
+                <span class="corner-title">CORNER</span>
+                <span class="corner-sub">모서리 중립<br>공용 와일드</span>
+              </div>
+            </div>
+            ${createCardBack()}
+          </div>
+        </div>
+      `;
+    }
+
+    function render(filter = 'all') {
+      const app = document.getElementById('app');
+      let html = '';
+
+      // 시퀀스 보드판 모서리 중립 카드 섹션
+      html += `<h2 class="section-title">보드판 모서리 중립 카드 (Free Corner)</h2>`;
+      html += `<div class="deck">${createCornerNeutralCard()}</div>`;
+
+      if (filter === 'special') {
+        html += `<h2 class="section-title">시퀀스 특수 Jack 카드 (One-Eyed / Two-Eyed)</h2>`;
+        html += `<div class="deck">`;
+        for (const suit of SUITS) {
+          html += createStandardCard(suit, 'J');
+        }
+        html += `</div>`;
+      } else {
+        for (const suit of SUITS) {
+          html += `<h2 class="section-title">${suit.label}</h2>`;
+          html += `<div class="deck">`;
+          for (const rank of RANKS) {
+            html += createStandardCard(suit, rank);
+          }
+          html += `</div>`;
+        }
+      }
+
+      app.innerHTML = html;
+    }
+
+    render('all');
+
+    // 필터 버튼
+    document.querySelectorAll('.btn[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn[data-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render(btn.dataset.filter);
+      });
+    });
+
+    // 전체 뒤집기 토글
+    let allFlipped = false;
+    document.getElementById('flip-all').addEventListener('click', () => {
+      allFlipped = !allFlipped;
+      document.querySelectorAll('.card-scene').forEach(el => {
+        el.classList.toggle('is-flipped', allFlipped);
+      });
+    });
+  </script>
+</body>
+</html>
