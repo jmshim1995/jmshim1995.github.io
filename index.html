@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>열무애비 AI 활용 이것저것</title>
+
+  <!-- Pretendard & Roboto 폰트 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+
+  <!-- React 18, ReactDOM, Babel, Emotion, MUI v5 UMD CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@emotion/react@11/dist/emotion-react.umd.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@emotion/styled@11/dist/emotion-styled.umd.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@mui/material@5/umd/material-ui.production.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background-color: #f4f6f8;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const {
+      ThemeProvider, createTheme, CssBaseline,
+      AppBar, Toolbar, Typography, Container, Grid, Box,
+      Card, CardContent, CardActions, CardActionArea,
+      Chip, Button, Avatar, Paper, Divider, Stack, Icon, Link
+    } = MaterialUI;
+
+    // 1. MUI 테마 설정
+    const theme = createTheme({
+      palette: {
+        mode: 'light',
+        primary: { main: '#1976d2' },
+        background: { default: '#f4f6f8', paper: '#ffffff' },
+      },
+      typography: {
+        fontFamily: `'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif`,
+      },
+      shape: { borderRadius: 12 },
+    });
+
+    // 2. 블로그 프로필 정보 (여기만 수정하세요)
+    const PROFILE = {
+      blogName: "Dev Log",
+      author: "작성자 이름",
+      bio: "기록하고 정리하는 공간입니다. 개발 노트, 트러블슈팅, 일상의 회고를 담습니다.",
+      githubUrl: "https://github.com/아이디",
+    };
+
+    // 3. 게시글 데이터 (url에 이동할 페이지 주소를 넣으세요)
+    const POSTS = [
+      {
+        id: 1,
+        title: "GitHub Pages에 MUI로 블로그 메인 꾸미기",
+        summary: "별도의 빌드 도구 없이 CDN만으로 MUI v5 컴포넌트를 활용해 깔끔한 블로그 레이아웃을 구축하는 방법입니다.",
+        category: "Web",
+        date: "2026.12.21",
+        readTime: "4분",
+        url: "https://아이디.github.io/저장소명/post1.html",
+      },
+      {
+        id: 2,
+        title: "반복 작업 자동화 스크립트 작성 회고",
+        summary: "일상 속 귀찮은 수작업을 자동화하면서 겪었던 시행착오와 구조 개선 과정을 정리했습니다.",
+        category: "Automation",
+        date: "2026.12.15",
+        readTime: "6분",
+        url: "https://아이디.github.io/저장소명/post2.html",
+      },
+      {
+        id: 3,
+        title: "Java / JavaScript API 설계 시 자주 하는 실수",
+        summary: "실무에서 백엔드 API와 어드민 시스템을 개발하며 느꼈던 예외 처리와 관심사 분리 원칙입니다.",
+        category: "Backend",
+        date: "2026.12.02",
+        readTime: "5분",
+        url: "https://아이디.github.io/저장소명/post3.html",
+      },
+      {
+        id: 4,
+        title: "2026년 하반기 회고 및 내년 목표",
+        summary: "올 한 해 공부한 것들과 자격증 준비, 앞으로 집중하고 싶은 기술 스택을 정리해 보았습니다.",
+        category: "Essay",
+        date: "2026.11.28",
+        readTime: "3분",
+        url: "https://아이디.github.io/저장소명/post4.html",
+      },
+    ];
+
+    const CATEGORIES = ["전체", ...new Set(POSTS.map((p) => p.category))];
+
+    function BlogApp() {
+      const [selectedCategory, setSelectedCategory] = React.useState("전체");
+
+      const filteredPosts = selectedCategory === "전체"
+        ? POSTS
+        : POSTS.filter((post) => post.category === selectedCategory);
+
+      return (
+        <ThemeProvider theme={theme}>
+          <CssBaseline />
+
+          {/* 상단 네비게이션 바 (AppBar) */}
+          <AppBar position="sticky" color="default" elevation={0} sx={{ borderBottom: '1px solid #e0e0e0', bgcolor: 'background.paper' }}>
+            <Container maxWidth="lg">
+              <Toolbar disableGutters sx={{ justifyContent: 'space-between' }}>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Icon color="primary">article</Icon>
+                  <Typography variant="h6" fontWeight={700} color="text.primary">
+                    {PROFILE.blogName}
+                  </Typography>
+                </Stack>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  href={PROFILE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  startIcon={<Icon>open_in_new</Icon>}
+                >
+                  GitHub
+                </Button>
+              </Toolbar>
+            </Container>
+          </AppBar>
+
+          {/* 히어로 배너 */}
+          <Box sx={{ bgcolor: 'background.paper', borderBottom: '1px solid #e0e0e0', py: 5, mb: 4 }}>
+            <Container maxWidth="lg">
+              <Typography variant="h4" fontWeight={800} gutterBottom>
+                안녕하세요, {PROFILE.blogName}입니다 👋
+              </Typography>
+              <Typography variant="subtitle1" color="text.secondary" sx={{ maxWidth: 640 }}>
+                {PROFILE.bio} 모든 게시글은 클릭 시 <b>새 창</b>으로 열립니다.
+              </Typography>
+            </Container>
+          </Box>
+
+          {/* 메인 콘텐츠 영역 (좌측 포스트 그리드 + 우측 사이드바) */}
+          <Container maxWidth="lg" sx={{ mb: 8 }}>
+            <Grid container spacing={4}>
+              {/* 좌측: 카테고리 필터 & 게시글 카드 목록 */}
+              <Grid item xs={12} md={8}>
+                <Stack direction="row" spacing={1} sx={{ mb: 3, flexWrap: 'wrap', gap: 1 }}>
+                  {CATEGORIES.map((cat) => (
+                    <Chip
+                      key={cat}
+                      label={cat}
+                      clickable
+                      color={selectedCategory === cat ? "primary" : "default"}
+                      variant={selectedCategory === cat ? "filled" : "outlined"}
+                      onClick={() => setSelectedCategory(cat)}
+                    />
+                  ))}
+                </Stack>
+
+                <Grid container spacing={2.5}>
+                  {filteredPosts.map((post) => (
+                    <Grid item xs={12} sm={6} key={post.id}>
+                      <Card
+                        elevation={0}
+                        sx={{
+                          height: '100%',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          border: '1px solid #e0e0e0',
+                          transition: 'all 0.2s ease',
+                          '&:hover': {
+                            transform: 'translateY(-4px)',
+                            boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
+                            borderColor: 'primary.main',
+                          },
+                        }}
+                      >
+                        <CardActionArea
+                          component="a"
+                          href={post.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
+                        >
+                          <CardContent sx={{ flexGrow: 1 }}>
+                            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                              <Chip label={post.category} size="small" color="primary" variant="outlined" />
+                              <Typography variant="caption" color="text.secondary">
+                                {post.date} · {post.readTime}
+                              </Typography>
+                            </Stack>
+                            <Typography variant="h6" fontWeight={700} gutterBottom sx={{ lineHeight: 1.35 }}>
+                              {post.title}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                              {post.summary}
+                            </Typography>
+                          </CardContent>
+                          <Divider />
+                          <CardActions sx={{ px: 2, py: 1.2, justifyContent: 'space-between' }}>
+                            <Typography variant="caption" color="primary" fontWeight={600}>
+                              새 창에서 읽기
+                            </Typography>
+                            <Icon fontSize="small" color="primary">open_in_new</Icon>
+                          </CardActions>
+                        </CardActionArea>
+                      </Card>
+                    </Grid>
+                  ))}
+                </Grid>
+              </Grid>
+
+              {/* 우측: 사이드바 (프로필 & 빠른 링크) */}
+              <Grid item xs={12} md={4}>
+                <Stack spacing={3} sx={{ position: { md: 'sticky' }, top: 88 }}>
+                  <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0' }}>
+                    <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
+                      <Avatar sx={{ width: 52, height: 52, bgcolor: 'primary.main' }}>
+                        <Icon>person</Icon>
+                      </Avatar>
+                      <Box>
+                        <Typography variant="subtitle1" fontWeight={700}>{PROFILE.author}</Typography>
+                        <Typography variant="caption" color="text.secondary">Blog Author</Typography>
+                      </Box>
+                    </Stack>
+                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                      {PROFILE.bio}
+                    </Typography>
+                  </Paper>
+
+                  <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0' }}>
+                    <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                      카테고리 요약
+                    </Typography>
+                    <Divider sx={{ my: 1.5 }} />
+                    <Stack spacing={1}>
+                      {CATEGORIES.filter((c) => c !== "전체").map((cat) => {
+                        const count = POSTS.filter((p) => p.category === cat).length;
+                        return (
+                          <Stack
+                            key={cat}
+                            direction="row"
+                            justifyContent="space-between"
+                            alignItems="center"
+                            sx={{ cursor: 'pointer', '&:hover': { color: 'primary.main' } }}
+                            onClick={() => setSelectedCategory(cat)}
+                          >
+                            <Typography variant="body2">{cat}</Typography>
+                            <Chip label={count} size="small" />
+                          </Stack>
+                        );
+                      })}
+                    </Stack>
+                  </Paper>
+                </Stack>
+              </Grid>
+            </Grid>
+          </Container>
+
+          {/* 푸터 */}
+          <Box component="footer" sx={{ py: 4, borderTop: '1px solid #e0e0e0', bgcolor: 'background.paper', textAlign: 'center' }}>
+            <Typography variant="body2" color="text.secondary">
+              © 2026 {PROFILE.blogName}. Hosted on GitHub Pages with MUI.
+            </Typography>
+          </Box>
+        </ThemeProvider>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<BlogApp />);
+  </script>
+</body>
+</html>
