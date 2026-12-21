@@ -316,7 +316,7 @@
   <header>
     <div>
       <h1>SEQUENCE FULL DECK · 53 CARDS</h1>
-      <p>1번: <code>./assets/svg-cards-indented.svg</code> 스프라이트 · 2번: 기하학·문장(Heraldic) + 표준 핍</p>
+      <p>1번: <code>./assets/svg-cards-indented.svg</code> 스프라이트(앞·뒷면 #back) · 2번: 기하학·문장(Heraldic) + 표준 핍</p>
     </div>
     <div class="legend">
       <span class="badge badge--two">♣J · ♦J = 2-EYE WILD</span>
@@ -338,6 +338,7 @@
 
   <script>
     const SPRITE_URL = './assets/svg-cards-indented.svg';
+    const SPRITE_BACK_ID = 'back'; // 스프라이트 뒷면 ID가 다를 경우(예: blue_back) 여기만 변경
 
     const SUITS = [
       { key: 'spade',   label: 'Spades (♠)',   color: 'black' },
@@ -387,12 +388,25 @@
     let allFlipped = false;
 
     function cardBackHtml() {
-      return `<div class="card-face card-back"><svg class="art-svg" viewBox="0 0 100 140"><use href="#card-back-art"/></svg></div>`;
+      if (currentStyle === 'sprite') {
+        return `
+          <div class="card-face card-back" style="padding:0;background:#fff;">
+            <svg class="sprite-svg" viewBox="0 0 169.075 244.640" preserveAspectRatio="xMidYMid meet">
+              <use href="${SPRITE_URL}#${SPRITE_BACK_ID}"/>
+            </svg>
+          </div>
+        `;
+      }
+      return `
+        <div class="card-face card-back">
+          <svg class="art-svg" viewBox="0 0 100 140"><use href="#card-back-art"/></svg>
+        </div>
+      `;
     }
 
     function cornerCardHtml() {
       return `
-        <div class="card-scene" onclick="this.classList.toggle('is-flipped')">
+        <div class="card-scene ${allFlipped ? 'is-flipped' : ''}" onclick="this.classList.toggle('is-flipped')">
           <div class="card-inner">
             <div class="card-face card-front" style="padding:3px;">
               <svg class="art-svg" viewBox="0 0 100 140"><use href="#neutral-corner"/></svg>
