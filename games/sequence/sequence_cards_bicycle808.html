@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bicycle 808 Style Sequence Playing Cards</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --card-bg: #fffdf9;
+      --ink-black: #121212;
+      --ink-red: #b91c1c;       /* 클래식 바이시클 딥 레드 */
+      --ink-gold: #b48a3e;      /* 클래식 코트 카드 골드 */
+      --ink-navy: #1e3a5f;      /* 코트 카드 네이비 포인트 */
+      --ink-blue: #1d4ed8;      /* Rider Back 클래식 블루 */
+      --wild-two: #0f766e;      /* Two-Eyed Jack (배치) */
+      --wild-one: #c2410c;      /* One-Eyed Jack (제거) */
+      --card-w: 132px;
+      --card-radius: 9px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: var(--bg);
+      color: #f8fafc;
+      padding: 28px 18px 60px;
+    }
+
+    header {
+      max-width: 1240px;
+      margin: 0 auto 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    header p {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 0.84rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 0.76rem;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .badge--two { background: rgba(15, 118, 110, 0.25); color: #5eead4; border: 1px solid #0f766e; }
+    .badge--one { background: rgba(194, 65, 12, 0.25); color: #fdba74; border: 1px solid #c2410c; }
+    .badge--corner { background: rgba(180, 138, 62, 0.25); color: #f3d08b; border: 1px solid #b48a3e; }
+
+    .controls {
+      max-width: 1240px;
+      margin: 0 auto 22px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .btn {
+      background: var(--surface);
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn.active, .btn:hover {
+      background: #1d4ed8;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .section-title {
+      max-width: 1240px;
+      margin: 26px auto 12px;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+    }
+
+    .deck {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr));
+      gap: 14px;
+    }
+
+    /* 3D 카드 컨테이너 (iOS Safari 호환) */
+    .card-scene {
+      width: var(--card-w);
+      aspect-ratio: 5 / 7;
+      perspective: 800px;
+      -webkit-perspective: 800px;
+      cursor: pointer;
+      margin: 0 auto;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s cubic-bezier(.22, .61, .36, 1);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+    }
+
+    .card-scene.is-flipped .card-inner {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 앞면 */
+    .card-front {
+      background: var(--card-bg);
+      border: 1px solid #d6d3d1;
+      color: var(--ink-black);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 5px;
+      user-select: none;
+    }
+
+    .card-front.is-red { color: var(--ink-red); }
+    .card-front.is-black { color: var(--ink-black); }
+
+    /* 시퀀스 특수 카드(J) 미세 보더 강조 */
+    .card-front.is-two-eyed {
+      border: 2px solid var(--wild-two);
+      box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.3), 0 10px 22px rgba(0,0,0,0.45);
+    }
+    .card-front.is-one-eyed {
+      border: 2px solid var(--wild-one);
+      box-shadow: inset 0 0 0 1px rgba(194, 65, 12, 0.3), 0 10px 22px rgba(0,0,0,0.45);
+    }
+
+    .corner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 18px;
+      line-height: 0.95;
+      z-index: 3;
+    }
+
+    .corner--bottom {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .rank {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.05em;
+    }
+
+    .suit-mini {
+      width: 12px;
+      height: 12px;
+      margin-top: 2px;
+      fill: currentColor;
+    }
+
+    .center-area {
+      position: absolute;
+      inset: 14px 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .court-area {
+      position: absolute;
+      inset: 11px 21px;
+      border: 1.2px solid #262626;
+      background: #fffcf5;
+      overflow: hidden;
+    }
+
+    .pips-svg, .court-svg, .corner-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pips-svg { fill: currentColor; }
+
+    /* 시퀀스 J 카드용 얇은 클래식 배지 */
+    .seq-ribbon {
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      transform: translateX(-50%);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 0.48rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 1.5px 5px;
+      border-radius: 2px;
+      color: #fff;
+      z-index: 4;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .seq-ribbon--two { background: var(--wild-two); }
+    .seq-ribbon--one { background: var(--wild-one); }
+
+    /* 뒷면 (Bicycle 808 Rider Back 오마주 대칭 패턴) */
+    .card-back {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+      background: #ffffff;
+      padding: 6px;
+      border: 1px solid #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Inline SVG Symbol Library -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <!-- 4대 클래식 문양 -->
+    <symbol id="suit-spade" viewBox="0 0 100 100">
+      <path d="M50 4 C34 28 7 42 7 63 C7 78 19 87 32 87 C40 87 45 83 48 77 C47 86 42 93 33 96 L67 96 C58 93 53 86 52 77 C55 83 60 87 68 87 C81 87 93 78 93 63 C93 42 66 28 50 4Z"/>
+    </symbol>
+    <symbol id="suit-heart" viewBox="0 0 100 100">
+      <path d="M50 93 C48 91 8 62 8 33 C8 16 21 6 35 6 C43 6 48 12 50 19 C52 12 57 6 65 6 C79 6 92 16 92 33 C92 62 52 91 50 93Z"/>
+    </symbol>
+    <symbol id="suit-diamond" viewBox="0 0 100 100">
+      <path d="M50 4 L91 50 L50 96 L9 50 Z"/>
+    </symbol>
+    <symbol id="suit-club" viewBox="0 0 100 100">
+      <circle cx="50" cy="26" r="20"/>
+      <circle cx="25" cy="54" r="20"/>
+      <circle cx="75" cy="54" r="20"/>
+      <path d="M44 50 L56 50 L59 84 L69 96 L31 96 L41 84 Z"/>
+    </symbol>
+
+    <!-- 클래식 Bicycle 808 스타일 Ace of Spades 오너먼트 -->
+    <symbol id="ace-of-spades-ornate" viewBox="0 0 100 140">
+      <g fill="none" stroke="#121212" stroke-width="1.4">
+        <path d="M50 14 C28 14 14 34 14 58 C14 82 32 98 50 104 C68 98 86 82 86 58 C86 34 72 14 50 14Z" stroke-dasharray="2 2"/>
+        <circle cx="50" cy="58" r="24"/>
+      </g>
+      <path d="M50 22 C36 42 18 54 18 70 C18 82 28 90 38 90 C44 90 47 86 49 81 C48 89 44 96 36 101 L64 101 C56 96 52 89 51 81 C53 86 56 90 62 90 C72 90 82 82 82 70 C82 54 64 42 50 22Z" fill="#121212"/>
+      <!-- 내부 기요셰(Guilloché) 라인 디테일 -->
+      <g fill="none" stroke="#fffdf9" stroke-width="1.1">
+        <path d="M50 31 C40 46 27 56 27 69 C27 77 33 82 40 82"/>
+        <path d="M50 31 C60 46 73 56 73 69 C73 77 67 82 60 82"/>
+        <ellipse cx="50" cy="66" rx="10" ry="15"/>
+        <path d="M40 66 H60 M50 51 V81"/>
+        <circle cx="50" cy="66" r="4" fill="#fffdf9"/>
+      </g>
+      <text x="50" y="114" text-anchor="middle" font-family="Georgia, serif" font-size="6.5" letter-spacing="1.5" font-weight="700" fill="#121212">CLASSIC</text>
+      <text x="50" y="122" text-anchor="middle" font-family="Georgia, serif" font-size="5.5" letter-spacing="1.2" fill="#444">NO. 808</text>
+    </symbol>
+
+    <!-- 코트 카드 하프 바디: King (정면 대칭 수염·왕관·검) -->
+    <symbol id="court-half-king" viewBox="0 0 100 100">
+      <path d="M0 0 H100 V100 H0 Z" fill="#fffcf5"/>
+      <path d="M0 20 L100 20 M0 40 L100 40 M0 60 L100 60 M0 80 L100 80" stroke="#e7e0d2" stroke-width="0.6"/>
+      <path d="M26 30 L30 14 L40 24 L50 10 L60 24 L70 14 L74 30 Z" fill="#c99a3b" stroke="#18181b" stroke-width="1.5"/>
+      <rect x="26" y="29" width="48" height="6" fill="#b91c1c" stroke="#18181b" stroke-width="1.4"/>
+      <circle cx="38" cy="32" r="1.6" fill="#fef08a"/>
+      <circle cx="50" cy="32" r="1.8" fill="#fef08a"/>
+      <circle cx="62" cy="32" r="1.6" fill="#fef08a"/>
+      <path d="M26 35 C20 42 20 56 26 62 L32 58 L32 35 Z" fill="#1e293b" stroke="#18181b" stroke-width="1.3"/>
+      <path d="M74 35 C80 42 80 56 74 62 L68 58 L68 35 Z" fill="#1e293b" stroke="#18181b" stroke-width="1.3"/>
+      <path d="M32 35 H68 V58 C68 68 60 72 50 72 C40 72 32 68 32 58 Z" fill="#f7e3c7" stroke="#18181b" stroke-width="1.4"/>
+      <path d="M37 45 Q41 42 45 45" fill="none" stroke="#18181b" stroke-width="1.4"/>
+      <circle cx="41" cy="46.5" r="1.5" fill="#18181b"/>
+      <path d="M55 45 Q59 42 63 45" fill="none" stroke="#18181b" stroke-width="1.4"/>
+      <circle cx="59" cy="46.5" r="1.5" fill="#18181b"/>
+      <path d="M50 45 L48 53 L52 53" fill="none" stroke="#18181b" stroke-width="1.2"/>
+      <path d="M34 56 Q42 53 50 57 Q58 53 66 56 C66 64 59 71 50 71 C41 71 34 64 34 56 Z" fill="#e5d5bc" stroke="#18181b" stroke-width="1.3"/>
+      <path d="M39 58 L41 66 M45 59 L46 68 M50 60 L50 69 M55 59 L54 68 M61 58 L59 66" stroke="#18181b" stroke-width="1"/>
+      <path d="M12 100 L18 70 L36 68 L50 84 L64 68 L82 70 L88 100 Z" fill="#1e3a5f" stroke="#18181b" stroke-width="1.6"/>
+      <path d="M36 68 L50 84 L64 68 L60 100 H40 Z" fill="#b91c1c" stroke="#18181b" stroke-width="1.4"/>
+      <path d="M24 71 L38 100 M76 71 L62 100" stroke="#c99a3b" stroke-width="3.5"/>
+      <path d="M24 71 L38 100 M76 71 L62 100" stroke="#18181b" stroke-width="1"/>
+      <rect x="80" y="18" width="5" height="58" fill="#cbd5e1" stroke="#18181b" stroke-width="1.2"/>
+      <path d="M80 18 L82.5 8 L85 18 Z" fill="#cbd5e1" stroke="#18181b" stroke-width="1.2"/>
+      <rect x="74" y="72" width="17" height="4" rx="1" fill="#c99a3b" stroke="#18181b" stroke-width="1.2"/>
+    </symbol>
+
+    <!-- 코트 카드 하프 바디: Queen (베일·왕관·꽃) -->
+    <symbol id="court-half-queen" viewBox="0 0 100 100">
+      <path d="M0 0 H100 V100 H0 Z" fill="#fffcf5"/>
+      <path d="M0 25 L100 25 M0 50 L100 50 M0 75 L100 75" stroke="#e7e0d2" stroke-width="0.6"/>
+      <path d="M20 68 L28 24 L50 18 L72 24 L80 68 Z" fill="#1e3a5f" stroke="#18181b" stroke-width="1.4"/>
+      <path d="M28 26 L72 26 L68 34 L32 34 Z" fill="#f7e3c7" stroke="#18181b" stroke-width="1.2"/>
+      <path d="M30 24 L35 12 L43 20 L50 9 L57 20 L65 12 L70 24 Z" fill="#c99a3b" stroke="#18181b" stroke-width="1.4"/>
+      <path d="M34 34 H66 V55 C66 64 59 68 50 68 C41 68 34 64 34 55 Z" fill="#f9e8d2" stroke="#18181b" stroke-width="1.3"/>
+      <path d="M39 44 Q42 41 46 44" fill="none" stroke="#18181b" stroke-width="1.3"/>
+      <circle cx="42.5" cy="45.5" r="1.4" fill="#18181b"/>
+      <path d="M54 44 Q58 41 61 44" fill="none" stroke="#18181b" stroke-width="1.3"/>
+      <circle cx="57.5" cy="45.5" r="1.4" fill="#18181b"/>
+      <path d="M50 45 L48.5 52 L51.5 52" fill="none" stroke="#18181b" stroke-width="1.1"/>
+      <path d="M46 58 Q50 60 54 58" fill="none" stroke="#b91c1c" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M14 100 L22 68 L50 74 L78 68 L86 100 Z" fill="#b91c1c" stroke="#18181b" stroke-width="1.5"/>
+      <path d="M22 68 L50 76 L78 68 L74 78 L50 86 L26 78 Z" fill="#f8fafc" stroke="#18181b" stroke-width="1.2"/>
+      <path d="M36 78 V100 M64 78 V100" stroke="#c99a3b" stroke-width="3.5"/>
+      <line x1="80" y1="78" x2="80" y2="38" stroke="#166534" stroke-width="2.2"/>
+      <circle cx="80" cy="34" r="9" fill="#b91c1c" stroke="#18181b" stroke-width="1.2"/>
+      <circle cx="80" cy="34" r="4.5" fill="#fef08a" stroke="#18181b" stroke-width="1"/>
+    </symbol>
+
+    <!-- 코트 카드 하프 바디: Two-Eyed Jack (정면, 양눈 명확) -->
+    <symbol id="court-half-jack-two" viewBox="0 0 100 100">
+      <path d="M0 0 H100 V100 H0 Z" fill="#fffcf5"/>
+      <path d="M0 25 L100 25 M0 50 L100 50 M0 75 L100 75" stroke="#d5ebe8" stroke-width="0.7"/>
+      <path d="M22 30 C24 14 76 14 78 30 Z" fill="#1e3a5f" stroke="#18181b" stroke-width="1.5"/>
+      <path d="M20 28 H80 V34 H20 Z" fill="#c99a3b" stroke="#18181b" stroke-width="1.4"/>
+      <path d="M62 20 C72 8 84 12 88 22 C80 22 72 24 64 26 Z" fill="#0f766e" stroke="#18181b" stroke-width="1.2"/>
+      <path d="M31 34 H69 V58 C69 68 60 72 50 72 C40 72 31 68 31 58 Z" fill="#f7e3c7" stroke="#18181b" stroke-width="1.4"/>
+      <path d="M36 45 Q41 41 46 45" fill="none" stroke="#18181b" stroke-width="1.5"/>
+      <circle cx="41" cy="46.5" r="2.1" fill="#0f766e" stroke="#18181b" stroke-width="0.9"/>
+      <path d="M54 45 Q59 41 64 45" fill="none" stroke="#18181b" stroke-width="1.5"/>
+      <circle cx="59" cy="46.5" r="2.1" fill="#0f766e" stroke="#18181b" stroke-width="0.9"/>
+      <path d="M50 45 L48 54 L52 54" fill="none" stroke="#18181b" stroke-width="1.2"/>
+      <path d="M41 60 Q50 58 59 60" fill="none" stroke="#18181b" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M14 100 L20 70 L50 78 L80 70 L86 100 Z" fill="#0f766e" stroke="#18181b" stroke-width="1.5"/>
+      <path d="M34 74 L50 100 L66 74 Z" fill="#1e3a5f" stroke="#18181b" stroke-width="1.3"/>
+      <path d="M22 71 L38 100 M78 71 L62 100" stroke="#c99a3b" stroke-width="3.2"/>
+      <line x1="16" y1="98" x2="16" y2="20" stroke="#18181b" stroke-width="2.4"/>
+      <path d="M16 14 L12 26 L20 26 Z" fill="#cbd5e1" stroke="#18181b" stroke-width="1.2"/>
+    </symbol>
+
+    <!-- 코트 카드 하프 바디: One-Eyed Jack (완전 옆모습, 한 눈만 보임) -->
+    <symbol id="court-half-jack-one" viewBox="0 0 100 100">
+      <path d="M0 0 H100 V100 H0 Z" fill="#fffcf5"/>
+      <path d="M0 25 L100 25 M0 50 L100 50 M0 75 L100 75" stroke="#f1dfd6" stroke-width="0.7"/>
+      <path d="M24 30 C28 14 70 12 78 28 Z" fill="#b91c1c" stroke="#18181b" stroke-width="1.5"/>
+      <path d="M20 28 H78 V34 H20 Z" fill="#c99a3b" stroke="#18181b" stroke-width="1.4"/>
+      <path d="M26 26 C14 14 12 6 22 10 C30 14 34 22 34 28 Z" fill="#c2410c" stroke="#18181b" stroke-width="1.2"/>
+      <path d="M62 34 L36 34 L33 45 L26 52 L33 56 L32 61 L35 64 C38 69 48 72 62 70 Z" fill="#f7e3c7" stroke="#18181b" stroke-width="1.5"/>
+      <path d="M60 34 C72 36 78 48 76 68 L60 70 Z" fill="#1e293b" stroke="#18181b" stroke-width="1.3"/>
+      <path d="M36 44 Q43 41 48 45" fill="none" stroke="#18181b" stroke-width="1.5"/>
+      <circle cx="42" cy="46.5" r="2.2" fill="#c2410c" stroke="#18181b" stroke-width="0.9"/>
+      <path d="M33 57 Q42 56 48 59" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M16 100 L22 70 L50 76 L78 70 L84 100 Z" fill="#c2410c" stroke="#18181b" stroke-width="1.5"/>
+      <path d="M28 72 L52 100 L72 72 Z" fill="#1e3a5f" stroke="#18181b" stroke-width="1.3"/>
+      <path d="M40 74 L48 100" stroke="#c99a3b" stroke-width="3.2"/>
+      <line x1="82" y1="98" x2="82" y2="18" stroke="#18181b" stroke-width="2.4"/>
+      <path d="M82 14 L76 28 L88 28 Z" fill="#cbd5e1" stroke="#18181b" stroke-width="1.2"/>
+    </symbol>
+
+    <!-- Bicycle 808 Rider Back 오마주 (텍스트 없는 완전 대칭 중립 모서리 카드) -->
+    <symbol id="bicycle-neutral-corner" viewBox="0 0 100 140">
+      <rect x="2" y="2" width="96" height="136" rx="5" fill="#fffdf9" stroke="#b48a3e" stroke-width="2.2"/>
+      <rect x="6" y="6" width="88" height="128" rx="3" fill="none" stroke="#1e3a5f" stroke-width="1.6"/>
+      <rect x="9" y="9" width="82" height="122" rx="2" fill="#f8f2e4" stroke="#b48a3e" stroke-width="1"/>
+      <g id="neutral-half">
+        <path d="M12 34 C12 18 18 12 34 12" fill="none" stroke="#1e3a5f" stroke-width="2"/>
+        <path d="M88 34 C88 18 82 12 66 12" fill="none" stroke="#1e3a5f" stroke-width="2"/>
+        <circle cx="17" cy="17" r="3" fill="#b48a3e"/>
+        <circle cx="83" cy="17" r="3" fill="#b48a3e"/>
+        <circle cx="50" cy="34" r="17" fill="#1e3a5f" stroke="#b48a3e" stroke-width="1.6"/>
+        <circle cx="50" cy="34" r="13" fill="none" stroke="#fffdf9" stroke-width="1" stroke-dasharray="2 2"/>
+        <path d="M50 22 L53 31 L62 34 L53 37 L50 46 L47 37 L38 34 L47 31 Z" fill="#b48a3e"/>
+        <circle cx="50" cy="34" r="3" fill="#fffdf9"/>
+        <path d="M33 34 C24 34 18 42 18 52 C26 50 32 45 35 40" fill="#b48a3e" stroke="#1e3a5f" stroke-width="0.9"/>
+        <path d="M67 34 C76 34 82 42 82 52 C74 50 68 45 65 40" fill="#b48a3e" stroke="#1e3a5f" stroke-width="0.9"/>
+        <path d="M26 16 Q50 24 74 16" fill="none" stroke="#b48a3e" stroke-width="1.2"/>
+        <path d="M14 56 H32 M68 56 H86" stroke="#1e3a5f" stroke-width="1.4"/>
+      </g>
+      <use href="#neutral-half" transform="rotate(180 50 70)"/>
+      <polygon points="50,50 66,70 50,90 34,70" fill="#1e3a5f" stroke="#b48a3e" stroke-width="1.8"/>
+      <polygon points="50,56 60,70 50,84 40,70" fill="#fffdf9" stroke="#b48a3e" stroke-width="1.1"/>
+      <path d="M50 61 L52.5 67.5 L59 70 L52.5 72.5 L50 79 L47.5 72.5 L41 70 L47.5 67.5 Z" fill="#b91c1c"/>
+      <circle cx="50" cy="70" r="2.2" fill="#b48a3e"/>
+    </symbol>
+
+    <!-- 카드 뒷면 (Bicycle 808 클래식 블루 Rider Back 스타일) -->
+    <symbol id="bicycle-rider-back" viewBox="0 0 100 140">
+      <rect x="2" y="2" width="96" height="136" rx="4" fill="#1d4ed8"/>
+      <rect x="6" y="6" width="88" height="128" rx="3" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+      <rect x="10" y="10" width="80" height="120" rx="2" fill="none" stroke="#93c5fd" stroke-width="0.9" stroke-dasharray="2 2"/>
+      <g id="back-half">
+        <circle cx="50" cy="36" r="18" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+        <circle cx="50" cy="36" r="12" fill="none" stroke="#bfdbfe" stroke-width="1"/>
+        <path d="M50 22 L53 33 L64 36 L53 39 L50 50 L47 39 L36 36 L47 33 Z" fill="#ffffff"/>
+        <path d="M16 16 C28 16 32 28 32 36 C24 36 16 30 16 16Z" fill="none" stroke="#ffffff" stroke-width="1.1"/>
+        <path d="M84 16 C72 16 68 28 68 36 C76 36 84 30 84 16Z" fill="none" stroke="#ffffff" stroke-width="1.1"/>
+      </g>
+      <use href="#back-half" transform="rotate(180 50 70)"/>
+      <circle cx="50" cy="70" r="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.6"/>
+      <circle cx="50" cy="70" r="6" fill="none" stroke="#bfdbfe" stroke-width="1"/>
+      <circle cx="50" cy="70" r="2.2" fill="#ffffff"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <div>
+      <h1>BICYCLE NO. 808 · SEQUENCE DECK</h1>
+      <p>클래식 코트 카드(K/Q/J) 상하 대칭 구조 · 텍스트 없는 Rider Back 스타일 중립 코너 카드 · iOS Safari 호환</p>
+    </div>
+    <div class="legend">
+      <span class="badge badge--two">♣J · ♦J = Two-Eyed (정면 양눈 / 배치)</span>
+      <span class="badge badge--one">♠J · ♥J = One-Eyed (옆모습 외눈 / 제거)</span>
+      <span class="badge badge--corner">무문자 대칭 중립 코너 카드</span>
+    </div>
+  </header>
+
+  <div class="controls">
+    <button class="btn active" data-filter="all">전체 보기 (53장)</button>
+    <button class="btn" data-filter="court">코트 카드 + 에이스 + 중립 카드</button>
+    <button class="btn" data-filter="special">시퀀스 특수 카드 (J 4종 + 중립)</button>
+    <button class="btn" id="flip-all">전체 뒤집기 토글</button>
+  </div>
+
+  <div id="app"></div>
+
+  <script>
+    const SUITS = [
+      { key: 'spade',   label: 'Spades (♠)',   color: 'black' },
+      { key: 'heart',   label: 'Hearts (♥)',   color: 'red'   },
+      { key: 'diamond', label: 'Diamonds (♦)', color: 'red'   },
+      { key: 'club',    label: 'Clubs (♣)',    color: 'black' }
+    ];
+
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+    const PIP_LAYOUTS = {
+      'A':  [[50, 70, false]],
+      '2':  [[50, 28, false], [50, 112, true]],
+      '3':  [[50, 25, false], [50, 70, false], [50, 115, true]],
+      '4':  [[26, 28, false], [74, 28, false], [26, 112, true], [74, 112, true]],
+      '5':  [[26, 28, false], [74, 28, false], [50, 70, false], [26, 112, true], [74, 112, true]],
+      '6':  [[26, 26, false], [74, 26, false], [26, 70, false], [74, 70, false], [26, 114, true], [74, 114, true]],
+      '7':  [[26, 26, false], [74, 26, false], [50, 48, false], [26, 70, false], [74, 70, false], [26, 114, true], [74, 114, true]],
+      '8':  [[26, 26, false], [74, 26, false], [50, 48, false], [26, 70, false], [74, 70, false], [50, 92, true], [26, 114, true], [74, 114, true]],
+      '9':  [[26, 20, false], [74, 20, false], [26, 53, false], [74, 53, false], [50, 70, false], [26, 87, true], [74, 87, true], [26, 120, true], [74, 120, true]],
+      '10': [[26, 20, false], [74, 20, false], [50, 37, false], [26, 53, false], [74, 53, false], [26, 87, true], [74, 87, true], [50, 103, true], [26, 120, true], [74, 120, true]]
+    };
+
+    const JACK_TYPE = {
+      spade:   { type: 'one', sym: 'court-half-jack-one', label: '1-EYE · REMOVE' },
+      heart:   { type: 'one', sym: 'court-half-jack-one', label: '1-EYE · REMOVE' },
+      club:    { type: 'two', sym: 'court-half-jack-two', label: '2-EYE · WILD'   },
+      diamond: { type: 'two', sym: 'court-half-jack-two', label: '2-EYE · WILD'   }
+    };
+
+    function createPipSvg(suitKey, rank) {
+      if (suitKey === 'spade' && rank === 'A') {
+        return `<svg class="pips-svg" viewBox="0 0 100 140"><use href="#ace-of-spades-ornate"/></svg>`;
+      }
+      const coords = PIP_LAYOUTS[rank];
+      const size = rank === 'A' ? 50 : 22;
+      const half = size / 2;
+      const uses = coords.map(([x, y, flip]) => {
+        const tf = flip ? ` transform="rotate(180 ${x} ${y})"` : '';
+        return `<use href="#suit-${suitKey}" x="${x - half}" y="${y - half}" width="${size}" height="${size}"${tf}/>`;
+      }).join('');
+      return `<svg class="pips-svg" viewBox="0 0 100 140">${uses}</svg>`;
+    }
+
+    function createDoubleEndedCourtSvg(symbolId, suitKey, suitColor) {
+      const pipFill = suitColor === 'red' ? '#b91c1c' : '#121212';
+      return `
+        <svg class="court-svg" viewBox="0 0 100 140" preserveAspectRatio="none">
+          <defs>
+            <clipPath id="clip-top"><rect x="0" y="0" width="100" height="70"/></clipPath>
+          </defs>
+          <g clip-path="url(#clip-top)">
+            <use href="#${symbolId}" x="0" y="0" width="100" height="70"/>
+          </g>
+          <g clip-path="url(#clip-top)" transform="rotate(180 50 70)">
+            <use href="#${symbolId}" x="0" y="0" width="100" height="70"/>
+          </g>
+          <line x1="0" y1="70" x2="100" y2="70" stroke="#c99a3b" stroke-width="1.4"/>
+          <use href="#suit-${suitKey}" x="5" y="5" width="14" height="14" fill="${pipFill}"/>
+          <use href="#suit-${suitKey}" x="81" y="121" width="14" height="14" fill="${pipFill}" transform="rotate(180 88 128)"/>
+        </svg>
+      `;
+    }
+
+    function createCardBack() {
+      return `
+        <div class="card-face card-back">
+          <svg class="corner-svg" viewBox="0 0 100 140"><use href="#bicycle-rider-back"/></svg>
+        </div>
+      `;
+    }
+
+    function createStandardCard(suit, rank) {
+      let extraClass = '';
+      let bodyHtml = '';
+      let ribbonHtml = '';
+
+      if (rank === 'J') {
+        const info = JACK_TYPE[suit.key];
+        extraClass = info.type === 'two' ? 'is-two-eyed' : 'is-one-eyed';
+        bodyHtml = `<div class="court-area">${createDoubleEndedCourtSvg(info.sym, suit.key, suit.color)}</div>`;
+        ribbonHtml = `<span class="seq-ribbon seq-ribbon--${info.type}">${info.label}</span>`;
+      } else if (rank === 'Q') {
+        bodyHtml = `<div class="court-area">${createDoubleEndedCourtSvg('court-half-queen', suit.key, suit.color)}</div>`;
+      } else if (rank === 'K') {
+        bodyHtml = `<div class="court-area">${createDoubleEndedCourtSvg('court-half-king', suit.key, suit.color)}</div>`;
+      } else {
+        bodyHtml = `<div class="center-area">${createPipSvg(suit.key, rank)}</div>`;
+      }
+
+      return `
+        <div class="card-scene" onclick="this.classList.toggle('is-flipped')">
+          <div class="card-inner">
+            <div class="card-face card-front is-${suit.color} ${extraClass}">
+              <div class="corner">
+                <span class="rank">${rank}</span>
+                <svg class="suit-mini" viewBox="0 0 100 100"><use href="#suit-${suit.key}"/></svg>
+              </div>
+              ${bodyHtml}
+              ${ribbonHtml}
+              <div class="corner corner--bottom">
+                <span class="rank">${rank}</span>
+                <svg class="suit-mini" viewBox="0 0 100 100"><use href="#suit-${suit.key}"/></svg>
+              </div>
+            </div>
+            ${createCardBack()}
+          </div>
+        </div>
+      `;
+    }
+
+    function createNeutralCornerCard() {
+      return `
+        <div class="card-scene" onclick="this.classList.toggle('is-flipped')">
+          <div class="card-inner">
+            <div class="card-face card-front" style="padding:3px;">
+              <svg class="corner-svg" viewBox="0 0 100 140"><use href="#bicycle-neutral-corner"/></svg>
+            </div>
+            ${createCardBack()}
+          </div>
+        </div>
+      `;
+    }
+
+    function render(filter = 'all') {
+      const app = document.getElementById('app');
+      let html = '';
+
+      html += `<h2 class="section-title">Neutral Corner Card (No-Text Symmetric · Bicycle 808 Style)</h2>`;
+      html += `<div class="deck">${createNeutralCornerCard()}</div>`;
+
+      if (filter === 'special') {
+        html += `<h2 class="section-title">Sequence Jacks (One-Eyed Profile / Two-Eyed Front)</h2>`;
+        html += `<div class="deck">${SUITS.map(s => createStandardCard(s, 'J')).join('')}</div>`;
+      } else if (filter === 'court') {
+        html += `<h2 class="section-title">Aces &amp; Court Cards (A, J, Q, K)</h2>`;
+        html += `<div class="deck">`;
+        for (const s of SUITS) {
+          for (const r of ['A', 'J', 'Q', 'K']) {
+            html += createStandardCard(s, r);
+          }
+        }
+        html += `</div>`;
+      } else {
+        for (const s of SUITS) {
+          html += `<h2 class="section-title">${s.label}</h2>`;
+          html += `<div class="deck">${RANKS.map(r => createStandardCard(s, r)).join('')}</div>`;
+        }
+      }
+
+      app.innerHTML = html;
+    }
+
+    render('all');
+
+    document.querySelectorAll('.btn[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn[data-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render(btn.dataset.filter);
+      });
+    });
+
+    let allFlipped = false;
+    document.getElementById('flip-all').addEventListener('click', () => {
+      allFlipped = !allFlipped;
+      document.querySelectorAll('.card-scene').forEach(el => {
+        el.classList.toggle('is-flipped', allFlipped);
+      });
+    });
+  </script>
+</body>
+</html>
