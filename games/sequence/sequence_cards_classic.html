@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sequence Cards: 1번(클래식) vs 2번(기하학·문장) 비교</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Sequence Cards: 1번(클래식) vs 2번(기하학·문장) 비교 v2</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -15,37 +15,39 @@
       --ink-navy: #172554;
       --wild-two: #0f766e;
       --wild-one: #b45309;
-      --card-w: 160px;
+      --card-w: 150px;
+      --card-h: 210px; /* 정확한 5:7 고정 높이 */
       --card-radius: 10px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Georgia', serif;
+      font-family: 'Georgia', 'Times New Roman', serif;
       background: var(--bg);
       color: #f8fafc;
-      padding: 24px 16px 60px;
+      padding: 20px 14px 60px;
     }
 
     header {
       max-width: 1100px;
-      margin: 0 auto 20px;
+      margin: 0 auto 18px;
       border-bottom: 1px solid #334155;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
     }
-    header h1 { font-size: 1.35rem; letter-spacing: 0.04em; }
+    header h1 { font-size: 1.25rem; letter-spacing: 0.04em; }
     header p {
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: #94a3b8;
       margin-top: 6px;
+      line-height: 1.4;
     }
 
     .toolbar {
       max-width: 1100px;
-      margin: 0 auto 24px;
+      margin: 0 auto 20px;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     }
@@ -53,9 +55,9 @@
       background: var(--surface);
       color: #e2e8f0;
       border: 1px solid #475569;
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -67,9 +69,9 @@
 
     .section-title {
       max-width: 1100px;
-      margin: 24px auto 12px;
-      font-size: 0.9rem;
-      letter-spacing: 0.08em;
+      margin: 22px auto 12px;
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
       color: #cbd5e1;
       text-transform: uppercase;
       border-bottom: 1px solid #334155;
@@ -81,17 +83,31 @@
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr));
-      gap: 18px;
+      gap: 16px;
+    }
+
+    /* 모바일 2열 최적화 (iPhone 폭 360~430px 대응) */
+    @media (max-width: 480px) {
+      :root {
+        --card-w: 136px;
+        --card-h: 190px;
+      }
+      .deck {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
     }
 
     .card-scene {
       width: var(--card-w);
-      aspect-ratio: 5 / 7;
+      height: var(--card-h);
       perspective: 900px;
       -webkit-perspective: 900px;
       margin: 0 auto;
       cursor: pointer;
+      position: relative;
     }
+
     .card-inner {
       position: relative;
       width: 100%;
@@ -101,6 +117,7 @@
       transition: transform 0.5s cubic-bezier(.22,.61,.36,1);
       will-change: transform;
     }
+
     .card-scene.is-flipped .card-inner {
       transform: rotateY(180deg);
       -webkit-transform: rotateY(180deg);
@@ -108,18 +125,25 @@
 
     .card-face {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       border-radius: var(--card-radius);
       overflow: hidden;
       box-shadow: 0 12px 26px rgba(0,0,0,0.5);
     }
+
     .card-front {
       background: var(--card-bg);
       border: 1.5px solid #cbd5e1;
       padding: 6px;
-      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .card-front.is-red { color: var(--ink-red); }
     .card-front.is-black { color: var(--ink-black); }
@@ -133,7 +157,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 20px;
+      width: 18px;
       line-height: 0.95;
       z-index: 3;
     }
@@ -143,29 +167,38 @@
       bottom: 6px;
       right: 6px;
       transform: rotate(180deg);
+      -webkit-transform: rotate(180deg);
     }
-    .rank { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.04em; }
-    .suit-mini { width: 13px; height: 13px; margin-top: 2px; fill: currentColor; }
+    .rank { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.04em; }
+    .suit-mini { width: 12px; height: 12px; margin-top: 2px; fill: currentColor; }
 
     .art-frame {
       position: absolute;
-      inset: 14px 26px;
+      top: 14px;
+      right: 24px;
+      bottom: 14px;
+      left: 24px;
       border: 1.2px solid #1e293b;
       background: #f9f6ee;
       overflow: hidden;
     }
-    .art-svg { width: 100%; height: 100%; display: block; }
+    .art-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
 
     .seq-ribbon {
       position: absolute;
       left: 50%;
       bottom: 5px;
       transform: translateX(-50%);
+      -webkit-transform: translateX(-50%);
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 0.56rem;
+      font-size: 0.52rem;
       font-weight: 800;
-      letter-spacing: 0.08em;
-      padding: 2px 7px;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
       border-radius: 3px;
       color: #fff;
       white-space: nowrap;
@@ -183,14 +216,14 @@
 
     .perf-note {
       max-width: 1100px;
-      margin: 30px auto 0;
-      padding: 14px 18px;
+      margin: 26px auto 0;
+      padding: 14px 16px;
       background: rgba(30, 41, 59, 0.7);
       border: 1px solid #334155;
       border-radius: 10px;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 0.82rem;
-      line-height: 1.6;
+      font-size: 0.8rem;
+      line-height: 1.55;
       color: #cbd5e1;
     }
   </style>
@@ -220,10 +253,7 @@
       <line x1="0" y1="0" x2="0" y2="4" stroke="#1e293b" stroke-width="0.6" opacity="0.22"/>
     </pattern>
 
-    <!-- ========================= -->
     <!-- 2번 스타일: 기하학·문장형 (Heraldic / Art Deco) -->
-    <!-- ========================= -->
-    <!-- King: 날카로운 왕관 + 수직 검 실루엣 -->
     <symbol id="herald-king" viewBox="0 0 100 140">
       <rect width="100" height="140" fill="url(#hatch-diag)"/>
       <g stroke="currentColor" stroke-width="1.4" fill="none">
@@ -231,7 +261,6 @@
         <rect x="10" y="10" width="80" height="120" stroke="#9a742b" stroke-width="1"/>
         <path d="M50 16 V124" stroke="#9a742b" stroke-dasharray="3 2"/>
       </g>
-      <!-- 상하 대칭 검 + 왕관 문장 -->
       <g id="hk-half">
         <polygon points="50,18 54,30 50,58 46,30" fill="currentColor"/>
         <path d="M24 44 L30 24 L42 36 L50 18 L58 36 L70 24 L76 44 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>
@@ -243,7 +272,6 @@
       <polygon points="50,64 55,70 50,76 45,70" fill="currentColor"/>
     </symbol>
 
-    <!-- Queen: 대칭 티아라 + 날카로운 방패/장미 문장 -->
     <symbol id="herald-queen" viewBox="0 0 100 140">
       <rect width="100" height="140" fill="url(#hatch-diag)"/>
       <g stroke="currentColor" stroke-width="1.4" fill="none">
@@ -263,15 +291,12 @@
       <circle cx="50" cy="70" r="2.6" fill="currentColor"/>
     </symbol>
 
-    <!-- Two-Eyed Jack (기하학): 쌍다이아몬드(두 눈 은유) + 할버드 교차 -->
     <symbol id="herald-jack-two" viewBox="0 0 100 140">
       <rect width="100" height="140" fill="url(#hatch-diag)"/>
       <rect x="6" y="6" width="88" height="128" fill="none" stroke="#0f766e" stroke-width="2"/>
       <g id="hjt-half">
-        <!-- 교차 창날 -->
         <line x1="22" y1="62" x2="78" y2="18" stroke="currentColor" stroke-width="2.2"/>
         <line x1="78" y1="62" x2="22" y2="18" stroke="currentColor" stroke-width="2.2"/>
-        <!-- 두 눈을 상징하는 대칭 마름모 2개 -->
         <polygon points="36,42 46,48 36,54 26,48" fill="#0f766e" stroke="#111827" stroke-width="1.2"/>
         <polygon points="64,42 74,48 64,54 54,48" fill="#0f766e" stroke="#111827" stroke-width="1.2"/>
         <circle cx="36" cy="48" r="2.2" fill="#fcfaf2"/>
@@ -282,14 +307,12 @@
       <circle cx="50" cy="70" r="3.5" fill="#fcfaf2"/>
     </symbol>
 
-    <!-- One-Eyed Jack (기하학): 단일 마름모(외눈 은유) + 사선 단검 -->
     <symbol id="herald-jack-one" viewBox="0 0 100 140">
       <rect width="100" height="140" fill="url(#hatch-diag)"/>
       <rect x="6" y="6" width="88" height="128" fill="none" stroke="#b45309" stroke-width="2"/>
       <g id="hjo-half">
         <line x1="18" y1="58" x2="82" y2="18" stroke="currentColor" stroke-width="2.8"/>
         <polygon points="82,18 68,20 74,30" fill="#b45309" stroke="#111827" stroke-width="1.2"/>
-        <!-- 외눈을 상징하는 단일 아몬드 아이 -->
         <path d="M26 46 Q50 30 74 46 Q50 62 26 46 Z" fill="#fcfaf2" stroke="#b45309" stroke-width="2"/>
         <circle cx="50" cy="46" r="5.5" fill="#b45309"/>
         <circle cx="50" cy="46" r="2" fill="#111827"/>
@@ -325,8 +348,8 @@
   </svg>
 
   <header>
-    <h1>SEQUENCE DECK · 1번 vs 2번 스타일 비교</h1>
-    <p>상단 버튼으로 전환하세요. 카드를 탭하면 3D로 뒤집힙니다. (iOS Safari 호환)</p>
+    <h1>SEQUENCE DECK · 1번 vs 2번 스타일 비교 (iOS 수정판)</h1>
+    <p>고정 5:7 비율(height), top/right/bottom/left 호환성 및 모바일 2열 정렬이 적용되었습니다. 카드를 탭하면 3D로 뒤집힙니다.</p>
   </header>
 
   <div class="toolbar">
@@ -338,9 +361,8 @@
   <div id="view"></div>
 
   <div class="perf-note">
-    <strong>성능 확인:</strong> 1번(오픈소스 풀 패스 SVG 이식)과 2번(기하학·문장형) 모두
-    <code>&lt;symbol&gt;/&lt;use&gt;</code> 재사용 구조 덕분에 <strong>외부 이미지 요청 0개</strong>,
-    아이폰 Safari 기준 초기 렌더링 <strong>10~30ms 내외</strong>로 매우 가볍습니다.
+    <strong>수정 내역:</strong> iOS Safari에서 세로가 찌그러지던 원인이었던 <code>aspect-ratio</code>와 <code>inset: 0</code>을 제거하고,
+    명시적 <code>height</code> 및 <code>top/right/bottom/left: 0</code>으로 교체했습니다.
   </div>
 
   <script>
@@ -410,7 +432,7 @@
             <div class="card-inner">
               <div class="card-face card-front is-${c.color} ${borderCls}">
                 <div class="corner"><span class="rank">${c.rank}</span><svg class="suit-mini" viewBox="0 0 100 100"><use href="#suit-${c.suit}"/></svg></div>
-                <div class="art-frame" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-family:sans-serif;font-size:0.68rem;color:#334155;background:url(#hatch-diag),#f4efe2;">
+                <div class="art-frame" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-family:sans-serif;font-size:0.65rem;color:#334155;background:#f4efe2;">
                   <div>
                     <strong>[1번 슬롯]</strong><br><br>
                     <code>${label}</code><br><br>
