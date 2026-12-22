@@ -16,6 +16,51 @@
 @media (min-width:760px) and (orientation:landscape){body.offline-mode{overflow-x:hidden}.offline-mode .app{max-width:1800px;padding:10px 14px 16px}.offline-mode .topbar{margin-bottom:10px;padding-bottom:9px}.offline-mode .brand h1{font-size:18px}.offline-mode .offline-layout{grid-template-columns:minmax(0,1fr) clamp(220px,22vw,300px);gap:12px}.offline-mode .table-panel{padding:10px}.offline-mode .offline-layout .board{gap:clamp(2px,.38vw,5px)}.offline-mode .offline-layout .space{aspect-ratio:.72}}
 @media (max-width:759px),(orientation:portrait){.offline-layout{grid-template-columns:1fr}.offline-layout .board{max-width:720px;margin:auto}.offline-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.offline-side .panel:first-child{grid-column:1/-1}.offline-players{grid-template-columns:1fr}.offline-setup .hero{padding:20px 14px}.offline-player-edit{grid-template-columns:minmax(0,1fr) 105px}}
 
+
+/* Offline move stamp: keep the playing-card face fully opaque; only the stamp is translucent. */
+.offline-layout .space .chip.offline-stamp{
+  inset:auto !important;
+  left:50% !important;
+  top:50% !important;
+  width:68% !important;
+  height:auto !important;
+  aspect-ratio:1 / 1;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  background-color:transparent;
+  background-image:var(--stamp-image);
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  border:2px solid rgba(255,255,255,.88);
+  box-shadow:0 2px 7px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.38);
+  isolation:isolate;
+  z-index:3;
+  font-size:clamp(8px,1.05vw,14px);
+  line-height:1;
+}
+.offline-layout .space .chip.offline-stamp::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border-radius:inherit;
+  background:var(--stamp-tint,rgba(30,90,150,.48));
+}
+.offline-layout .space .chip.offline-stamp.blue{--stamp-tint:rgba(28,91,157,.53)}
+.offline-layout .space .chip.offline-stamp.red{--stamp-tint:rgba(166,37,49,.53)}
+.offline-layout .space .chip.offline-stamp.green{--stamp-tint:rgba(39,125,61,.55)}
+.offline-layout .space .chip.offline-stamp b{
+  position:relative;
+  z-index:1;
+  font-weight:800;
+  font-family:Georgia,serif;
+  color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 5px rgba(0,0,0,.75);
+}
 </style></head>
 <body><div id="app"></div><div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="dialog"><div id="modalContent"></div><div class="actions"><button class="btn" id="modalClose">닫기</button></div></div></div>
@@ -153,7 +198,7 @@ function renderOfflineSetup(){
  $('#offlineResume').onclick=()=>{if(saved){offlineState=saved;renderOffline();toast('저장된 기록을 불러왔습니다.')}};
  $('#offlineStart').onclick=()=>{if(saved?.board?.some(c=>c.playerId)&&!confirm('새 팀 구성으로 시작하면 저장된 착수 기록이 초기화됩니다. 계속할까요?'))return;const n=+count.value,teams=offlineTeamCount(n),players=Array.from({length:n},(_,i)=>({id:'offline-'+i,name:$('#off-name-'+i).value.trim()||`플레이어 ${i+1}`,team:+$('#off-team-'+i).value}));if(new Set(players.map(p=>p.name)).size!==players.length){toast('선수 이름은 서로 다르게 입력해 주세요.');return}offlineState={players,teamCount:teams,board:makeBoard(),log:[{time:Date.now(),text:'오프라인 기록을 시작했습니다.'}],createdAt:Date.now()};offlineSelected=-1;offlineSave();renderOffline()};
 }
-function offlineMarker(c){if(c.chip==null||c.chip===undefined)return '';const p=offlineState.players.find(x=>x.id===c.playerId)||offlineState.players.find(x=>x.name===c.player);const team=p?.team??c.chip;const name=p?.name||c.player||'?';const back=team===1?'RED_BACK.svg':'BLUE_BACK.svg';return `<span class="chip ${teamColor(team)}" title="${esc(name)} · ${teamLabel(team)}" aria-label="${esc(name)}"><b>${esc(name.trim().slice(0,1))}</b></span>`}
+function offlineMarker(c){if(c.chip==null||c.chip===undefined)return '';const p=offlineState.players.find(x=>x.id===c.playerId)||offlineState.players.find(x=>x.name===c.player);const team=p?.team??c.chip;const name=p?.name||c.player||'?';const back=team===1?'RED_BACK.svg':'BLUE_BACK.svg';return `<span class="chip ${teamColor(team)} offline-stamp" style="--stamp-image:url('./assets/cardsJS/cards/${back}')" title="${esc(name)} · ${teamLabel(team)}" aria-label="${esc(name)}"><b>${esc(name.trim().slice(0,1))}</b></span>`}
 function renderOffline(){
  if(!offlineState){renderOfflineSetup();return}document.body.classList.add('offline-mode');
  const board=offlineState.board.map((c,i)=>`<div class="space ${c.corner?'corner':''} ${!c.corner&&(c.s==='♥'||c.s==='♦')?'redcard':''} ${c.chip!=null?'has-move':''} ${offlineSelected===i?'offline-selected':''}" data-offline-space="${i}" title="${c.corner?'자유 칸':c.chip!=null?`${c.player||'선수'} 착수`:'착수 기록'}">${c.corner?'<span class="star">✦</span>':cardSvg(c)}${offlineMarker(c)}</div>`).join('');
